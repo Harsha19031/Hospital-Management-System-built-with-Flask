@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Book Appointment with Dr. {{ doctor.name }}</h2>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Doctor Information</h5>
+                </div>
+                <div class="card-body">
+                    <h5>Dr. {{ doctor.name }}</h5>
+                    <p>
+                        <strong>Specialization:</strong> {{ doctor.specialization }}<br>
+                        <strong>Experience:</strong> {{ doctor.experience_years or 0 }} years<br>
+                        <strong>Qualification:</strong> {{ doctor.qualification or 'N/A' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Book Appointment</h5>
+                </div>
+                <div class="card-body">
+                    {% if availability %}
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="appointment_date" class="form-label">Select Date *</label>
+                            <select class="form-select" id="appointment_date" name="appointment_date" required>
+                                <option value="">Choose a date</option>
+                                {% for avail in availability %}
+                                <option value="{{ avail.date }}">
+                                    {{ avail.date.strftime('%A, %B %d, %Y') }} 
+                                    ({{ avail.start_time }} - {{ avail.end_time }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="appointment_time" class="form-label">Select Time *</label>
+                            <select class="form-select" id="appointment_time" name="appointment_time" required>
+                                <option value="">Choose a time</option>
+                                <option value="09:00">09:00 AM</option>
+                                <option value="10:00">10:00 AM</option>
+                                <option value="11:00">11:00 AM</option>
+                                <option value="12:00">12:00 PM</option>
+                                <option value="14:00">02:00 PM</option>
+                                <option value="15:00">03:00 PM</option>
+                                <option value="16:00">04:00 PM</option>
+                                <option value="17:00">05:00 PM</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="reason" class="form-label">Reason for Visit</label>
+                            <textarea class="form-control" id="reason" name="reason" rows="3" placeholder="Describe your symptoms or reason for consultation..."></textarea>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">Book Appointment</button>
+                            <a href="{{ url_for('patient_doctors') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        This doctor has no available slots for the next 7 days. Please check back later or choose another doctor.
+                    </div>
+                    <a href="{{ url_for('patient_doctors') }}" class="btn btn-primary">Browse Other Doctors</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

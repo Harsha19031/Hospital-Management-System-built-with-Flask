@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Patient History{% endblock %}
+
+{% block sidebar %}
+<nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+    <div class="position-sticky pt-3">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('doctor_dashboard') }}">
+                    <i class="fas fa-dashboard"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('doctor_appointments') }}">
+                    <i class="fas fa-calendar"></i> Appointments
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('doctor_availability') }}">
+                    <i class="fas fa-clock"></i> My Availability
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Patient History: {{ patient.name }}</h2>
+    <a href="{{ url_for('doctor_appointments') }}" class="btn btn-secondary">Back to Appointments</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0">Patient Information</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Name:</strong> {{ patient.name }}</p>
+                <p><strong>Email:</strong> {{ patient.email }}</p>
+                <p><strong>Phone:</strong> {{ patient.phone }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Gender:</strong> {{ patient.gender or 'N/A' }}</p>
+                <p><strong>Blood Group:</strong> {{ patient.blood_group or 'N/A' }}</p>
+                <p><strong>DOB:</strong> {{ patient.date_of_birth or 'N/A' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Treatment History</h4>
+
+{% if appointments %}
+    {% for apt in appointments %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <strong>{{ apt.appointment_date }}</strong> at {{ apt.appointment_time }}
+        </div>
+        <div class="card-body">
+            {% if apt.treatment %}
+            <div class="row">
+                <div class="col-md-12">
+                    <h6 class="text-primary">Diagnosis:</h6>
+                    <p>{{ apt.treatment.diagnosis }}</p>
+                </div>
+            </div>
+            {% if apt.treatment.prescription %}
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <h6 class="text-success">Prescription:</h6>
+                    <p>{{ apt.treatment.prescription }}</p>
+                </div>
+            </div>
+            {% endif %}
+            {% if apt.treatment.notes %}
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <h6 class="text-info">Notes:</h6>
+                    <p>{{ apt.treatment.notes }}</p>
+                </div>
+            </div>
+            {% endif %}
+            {% else %}
+            <p class="text-muted">No treatment details available</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="alert alert-info">
+        No previous appointments found for this patient.
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">My Appointments</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Specialization</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in appointments %}
+                        <tr>
+                            <td>Dr. {{ apt.doctor.name }}</td>
+                            <td>{{ apt.doctor.specialization }}</td>
+                            <td>{{ apt.appointment_date }}</td>
+                            <td>{{ apt.appointment_time }}</td>
+                            <td><span class="badge status-{{ apt.status.lower() }}">{{ apt.status }}</span></td>
+                            <td>
+                                {% if apt.status == 'Booked' %}
+                                <a href="{{ url_for('patient_cancel_appointment', id=apt.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Cancel this appointment?')">Cancel</a>
+                                {% elif apt.status == 'Completed' %}
+                                <span class="text-muted">Completed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No appointments found.</p>
+            <a href="{{ url_for('patient_doctors') }}" class="btn btn-primary">Book an Appointment</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

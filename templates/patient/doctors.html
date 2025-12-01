@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Find Doctors{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Find Doctors</h2>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-5">
+                    <input type="text" class="form-control" name="search" placeholder="Search by doctor name" value="{{ request.args.get('search', '') }}">
+                </div>
+                <div class="col-md-5">
+                    <select class="form-select" name="specialization">
+                        <option value="">All Specializations</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.name }}" {% if request.args.get('specialization') == dept.name %}selected{% endif %}>
+                            {{ dept.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="row">
+        {% for doctor in doctors %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Dr. {{ doctor.name }}</h5>
+                    <p class="card-text">
+                        <strong>Specialization:</strong> {{ doctor.specialization }}<br>
+                        <strong>Experience:</strong> {{ doctor.experience_years or 0 }} years<br>
+                        <strong>Qualification:</strong> {{ doctor.qualification or 'N/A' }}<br>
+                        <strong>Email:</strong> {{ doctor.email }}<br>
+                        <strong>Phone:</strong> {{ doctor.phone or 'N/A' }}
+                    </p>
+                    <a href="{{ url_for('patient_book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary">Book Appointment</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if not doctors %}
+    <div class="alert alert-info">
+        No doctors found matching your criteria.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

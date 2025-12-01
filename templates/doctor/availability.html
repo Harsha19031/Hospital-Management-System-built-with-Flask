@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}My Availability{% endblock %}
+
+{% block sidebar %}
+<nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+    <div class="position-sticky pt-3">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('doctor_dashboard') }}">
+                    <i class="fas fa-dashboard"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('doctor_appointments') }}">
+                    <i class="fas fa-calendar"></i> Appointments
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="{{ url_for('doctor_availability') }}">
+                    <i class="fas fa-clock"></i> My Availability
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Set Availability for Next 7 Days</h2>
+
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i> Set your availability for the next week. Patients can only book appointments during your available times.
+</div>
+
+<form method="POST">
+    <div class="card">
+        <div class="card-body">
+            {% for date in dates %}
+            <div class="row mb-4 pb-3 border-bottom">
+                <div class="col-md-3">
+                    <h5>{{ date.strftime('%A') }}</h5>
+                    <p class="text-muted">{{ date.strftime('%B %d, %Y') }}</p>
+                </div>
+                <div class="col-md-9">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="available_{{ loop.index0 }}" name="available_{{ loop.index0 }}" 
+                                    {% if date in availability_dict %}checked{% endif %}>
+                                <label class="form-check-label" for="available_{{ loop.index0 }}">
+                                    Available
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="start_time_{{ loop.index0 }}" class="form-label">Start Time</label>
+                            <input type="time" class="form-control" id="start_time_{{ loop.index0 }}" name="start_time_{{ loop.index0 }}" 
+                                value="{{ availability_dict[date].start_time if date in availability_dict else '09:00' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="end_time_{{ loop.index0 }}" class="form-label">End Time</label>
+                            <input type="time" class="form-control" id="end_time_{{ loop.index0 }}" name="end_time_{{ loop.index0 }}" 
+                                value="{{ availability_dict[date].end_time if date in availability_dict else '17:00' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save Availability</button>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
